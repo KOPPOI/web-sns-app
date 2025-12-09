@@ -14,6 +14,8 @@ import {
   increment,
   arrayUnion,
   arrayRemove,
+  onSnapshot,
+  Unsubscribe,
 } from 'firebase/firestore';
 import { db } from './config';
 import { Post, Comment, CreatePostData, CreateCommentData } from '@/lib/types';
@@ -55,6 +57,34 @@ export const getPosts = async (limitCount: number = 50): Promise<Post[]> => {
     console.error('Error getting posts:', error);
     throw error;
   }
+};
+
+// 投稿をリアルタイムで監視（新しい順）
+export const subscribeToPostsRealtime = (
+  callback: (posts: Post[]) => void,
+  limitCount: number = 50
+): Unsubscribe => {
+  const q = query(
+    collection(db, POSTS_COLLECTION),
+    orderBy('createdAt', 'desc'),
+    limit(limitCount)
+  );
+
+  const unsubscribe = onSnapshot(
+    q,
+    (querySnapshot) => {
+      const posts = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      })) as Post[];
+      callback(posts);
+    },
+    (error) => {
+      console.error('Error in posts realtime listener:', error);
+    }
+  );
+
+  return unsubscribe;
 };
 
 // 特定の投稿を取得

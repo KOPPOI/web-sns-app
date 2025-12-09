@@ -27,10 +27,9 @@ import { Timestamp } from 'firebase/firestore';
 
 interface PostCardProps {
   post: Post;
-  onUpdate: () => void;
 }
 
-export default function PostCard({ post, onUpdate }: PostCardProps) {
+export default function PostCard({ post }: PostCardProps) {
   const { user } = useAuth();
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
@@ -49,7 +48,7 @@ export default function PostCard({ post, onUpdate }: PostCardProps) {
       } else {
         await likePost(post.id, user.uid);
       }
-      onUpdate();
+      // リアルタイムリスナーが自動的に更新
     } catch (error) {
       console.error('Error toggling like:', error);
     }
@@ -60,7 +59,7 @@ export default function PostCard({ post, onUpdate }: PostCardProps) {
 
     try {
       await deletePost(post.id);
-      onUpdate();
+      // リアルタイムリスナーが自動的に更新
     } catch (error) {
       console.error('Error deleting post:', error);
     }
@@ -97,7 +96,7 @@ export default function PostCard({ post, onUpdate }: PostCardProps) {
       setCommentText('');
       const fetchedComments = await getComments(post.id);
       setComments(fetchedComments);
-      onUpdate();
+      // 投稿のコメント数はリアルタイムリスナーが自動的に更新
     } catch (error) {
       console.error('Error adding comment:', error);
     }
@@ -110,7 +109,7 @@ export default function PostCard({ post, onUpdate }: PostCardProps) {
       await deleteComment(commentId, post.id);
       const fetchedComments = await getComments(post.id);
       setComments(fetchedComments);
-      onUpdate();
+      // 投稿のコメント数はリアルタイムリスナーが自動的に更新
     } catch (error) {
       console.error('Error deleting comment:', error);
     }

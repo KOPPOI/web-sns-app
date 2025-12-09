@@ -7,11 +7,7 @@ import { useAuth } from '@/lib/hooks/useAuth';
 import { createPost } from '@/lib/firebase/firestore';
 import { Timestamp } from 'firebase/firestore';
 
-interface CreatePostFormProps {
-  onPostCreated: () => void;
-}
-
-export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
+export default function CreatePostForm() {
   const { user } = useAuth();
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,7 +29,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
       });
 
       setContent('');
-      onPostCreated();
+      // リアルタイムリスナーが自動的に更新するため、手動でリロード不要
     } catch (error) {
       console.error('Error creating post:', error);
       alert('投稿の作成に失敗しました');

@@ -6,7 +6,7 @@ import Header from '@/components/Header';
 import CreatePostForm from '@/components/CreatePostForm';
 import PostCard from '@/components/PostCard';
 import { useAuth } from '@/lib/hooks/useAuth';
-import { getPosts } from '@/lib/firebase/firestore';
+import { subscribeToPostsRealtime } from '@/lib/firebase/firestore';
 import { Post } from '@/lib/types';
 
 export default function Home() {
@@ -15,24 +15,25 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadPosts = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const fetchedPosts = await getPosts();
-      setPosts(fetchedPosts);
-    } catch (err) {
-      console.error('Error loading posts:', err);
-      setError('投稿の読み込みに失敗しました');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (!authLoading) {
-      loadPosts();
-    }
+    if (authLoading) return;
+
+    setLoading(true);
+    setError(null);
+
+    // リアルタイムリスナーを設定
+    const unsubscribe = subscribeToPostsRealtime(
+      (newPosts) => {
+        setPosts(newPosts);
+        setLoading(false);
+      },
+      50
+    );
+
+    // クリーンアップ関数
+    return () => {
+      unsubscribe();
+    };
   }, [authLoading]);
 
   if (authLoading) {
@@ -79,7 +80,7 @@ export default function Home() {
           </Alert>
         )}
 
-        {user && <CreatePostForm onPostCreated={loadPosts} />}
+        {user && <CreatePostForm />}
 
         {loading ? (
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 8 }}>
@@ -113,7 +114,7 @@ export default function Home() {
             )}
           </Box>
         ) : (
-          posts.map((post) => <PostCard key={post.id} post={post} onUpdate={loadPosts} />)
+          posts.map((post) => <PostCard key={post.id} post={post} />)
         )}
       </Container>
     </>

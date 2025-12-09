@@ -55,75 +55,77 @@ export default function Header() {
         </Box>
 
         {user ? (
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.5,
-              cursor: 'pointer',
-              px: 1.5,
-              py: 0.5,
-              borderRadius: 3,
-              transition: 'all 0.2s',
-              '&:hover': {
-                bgcolor: 'rgba(0,0,0,0.04)',
-              },
-            }}
-            onClick={handleMenu}
-          >
-            <Avatar
-              src={user.photoURL || undefined}
-              sx={{ width: 40, height: 40, bgcolor: '#8b5cf6' }}
-            >
-              {user.displayName?.[0] || 'A'}
-            </Avatar>
-            <Typography
-              variant="body2"
+          <>
+            <Box
               sx={{
-                fontWeight: 600,
-                color: 'text.primary',
-                display: { xs: 'none', sm: 'block' },
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1.5,
+                cursor: 'pointer',
+                px: 1.5,
+                py: 0.5,
+                borderRadius: 3,
+                transition: 'all 0.2s',
+                '&:hover': {
+                  bgcolor: 'rgba(0,0,0,0.04)',
+                },
+              }}
+              onClick={handleMenu}
+            >
+              <Avatar
+                src={user.photoURL || undefined}
+                sx={{ width: 40, height: 40, bgcolor: '#8b5cf6' }}
+              >
+                {user.displayName?.[0] || 'A'}
+              </Avatar>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 600,
+                  color: 'text.primary',
+                  display: { xs: 'none', sm: 'block' },
+                }}
+              >
+                {user.displayName}
+              </Typography>
+            </Box>
+            <Menu
+              anchorEl={anchorEl}
+              open={Boolean(anchorEl)}
+              onClose={handleClose}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+              PaperProps={{
+                sx: {
+                  mt: 1.5,
+                  borderRadius: 2,
+                  minWidth: 200,
+                  boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+                },
               }}
             >
-              {user.displayName}
-            </Typography>
-          </Box>
-          <Menu
-            anchorEl={anchorEl}
-            open={Boolean(anchorEl)}
-            onClose={handleClose}
-            anchorOrigin={{
-              vertical: 'bottom',
-              horizontal: 'right',
-            }}
-            transformOrigin={{
-              vertical: 'top',
-              horizontal: 'right',
-            }}
-            PaperProps={{
-              sx: {
-                mt: 1.5,
-                borderRadius: 2,
-                minWidth: 200,
-                boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
-              },
-            }}
-          >
-            <MenuItem disabled sx={{ opacity: 1 }}>
-              <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                  {user.displayName}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {user.email}
-                </Typography>
-              </Box>
-            </MenuItem>
-            <MenuItem onClick={handleSignOut} sx={{ mt: 1, color: 'error.main' }}>
-              <Logout sx={{ mr: 1, fontSize: 20 }} />
-              ログアウト
-            </MenuItem>
-          </Menu>
+              <MenuItem disabled sx={{ opacity: 1 }}>
+                <Box>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                    {user.displayName}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {user.email}
+                  </Typography>
+                </Box>
+              </MenuItem>
+              <MenuItem onClick={handleSignOut} sx={{ mt: 1, color: 'error.main' }}>
+                <Logout sx={{ mr: 1, fontSize: 20 }} />
+                ログアウト
+              </MenuItem>
+            </Menu>
+          </>
         ) : (
           <Button
             variant="contained"
