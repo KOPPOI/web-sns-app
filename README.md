@@ -218,6 +218,4 @@ web-sns-app/
 - ✅ データとコードの分離（型定義・設定ファイル・ユーティリティ関数を分離）
 - ✅ APIキーの適切な管理（.env.local + .gitignore + Vercel環境変数）
 
-## ライセンス
-
-ISC
+test
