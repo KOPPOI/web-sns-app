@@ -8,46 +8,46 @@ export interface User {
   photoURL: string | null;
 }
 
-// 投稿型定義
-export interface Post {
+// チケット型定義
+export interface Ticket {
+  id: string;
+  matchName: string;       // 試合名
+  homeTeam: string;        // ホームチーム
+  awayTeam: string;        // アウェイチーム
+  matchDate: Timestamp;    // 試合日時
+  venue: string;           // 会場
+  price: number;           // 価格（円）
+  imageUrl: string;        // 試合画像URL
+  availableSeats: number;  // 残席数
+}
+
+// 購入履歴型定義
+export interface Purchase {
   id: string;
   userId: string;
-  userName: string;
-  userPhotoURL: string | null;
-  content: string;
-  createdAt: Timestamp;
-  likes: string[]; // ユーザーIDの配列
-  commentCount: number;
+  ticketId: string;
+  matchName: string;
+  matchDate: Timestamp;
+  venue: string;
+  price: number;
+  pointsEarned: number;    // 獲得ポイント（価格の10%）
+  purchasedAt: Timestamp;
 }
 
-// コメント型定義
-export interface Comment {
-  id: string;
-  postId: string;
-  userId: string;
-  userName: string;
-  userPhotoURL: string | null;
-  content: string;
-  createdAt: Timestamp;
+// ユーザーポイント型定義
+export interface UserPoints {
+  uid: string;
+  totalPoints: number;
+  updatedAt: Timestamp;
 }
 
-// 投稿作成時の型
-export interface CreatePostData {
+// 購入作成時の型
+export interface CreatePurchaseData {
   userId: string;
-  userName: string;
-  userPhotoURL: string | null;
-  content: string;
-  createdAt: Timestamp;
-  likes: string[];
-  commentCount: number;
-}
-
-// コメント作成時の型
-export interface CreateCommentData {
-  postId: string;
-  userId: string;
-  userName: string;
-  userPhotoURL: string | null;
-  content: string;
-  createdAt: Timestamp;
+  ticketId: string;
+  matchName: string;
+  matchDate: Timestamp;
+  venue: string;
+  price: number;
+  pointsEarned: number;
 }

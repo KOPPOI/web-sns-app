@@ -6,7 +6,7 @@ import {
   onAuthStateChanged,
   signInWithPopup,
   signOut as firebaseSignOut,
-  GithubAuthProvider,
+  GoogleAuthProvider,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase/config';
 import { User } from '@/lib/types';
@@ -14,14 +14,14 @@ import { User } from '@/lib/types';
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signInWithGithub: () => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
-  signInWithGithub: async () => {},
+  signInWithGoogle: async () => { },
   signOut: async () => {},
 });
 
@@ -49,12 +49,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => unsubscribe();
   }, []);
 
-  const signInWithGithub = async () => {
-    const provider = new GithubAuthProvider();
+  const signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
     } catch (error) {
-      console.error('GitHub sign in error:', error);
+      console.error('Google sign in error:', error);
       throw error;
     }
   };
@@ -69,7 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signInWithGithub, signOut }}>
+    <AuthContext.Provider value={{ user, loading, signInWithGoogle, signOut }}>
       {children}
     </AuthContext.Provider>
   );

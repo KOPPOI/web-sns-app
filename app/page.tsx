@@ -1,40 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Container, Box, Typography, CircularProgress, Alert } from '@mui/material';
+import { useState } from 'react';
+import { Container, Box, Typography, Alert } from '@mui/material';
 import Header from '@/components/Header';
-import CreatePostForm from '@/components/CreatePostForm';
-import PostCard from '@/components/PostCard';
+import TicketCard from '@/components/TicketCard';
+import PurchaseDialog from '@/components/PurchaseDialog';
 import { useAuth } from '@/lib/hooks/useAuth';
-import { subscribeToPostsRealtime } from '@/lib/firebase/firestore';
-import { Post } from '@/lib/types';
+import { getTickets } from '@/lib/firebase/firestore';
+import { Ticket } from '@/lib/types';
+import { SportsSoccer } from '@mui/icons-material';
 
 export default function Home() {
   const { user, loading: authLoading } = useAuth();
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  useEffect(() => {
-    if (authLoading) return;
+  const tickets = getTickets();
 
-    setLoading(true);
-    setError(null);
+  const handlePurchase = (ticket: Ticket) => {
+    if (!user) return;
+    setSelectedTicket(ticket);
+    setDialogOpen(true);
+  };
 
-    // リアルタイムリスナーを設定
-    const unsubscribe = subscribeToPostsRealtime(
-      (newPosts) => {
-        setPosts(newPosts);
-        setLoading(false);
-      },
-      50
-    );
-
-    // クリーンアップ関数
-    return () => {
-      unsubscribe();
-    };
-  }, [authLoading]);
+  const handlePurchaseComplete = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
 
   if (authLoading) {
     return (
@@ -48,7 +40,7 @@ export default function Home() {
           gap: 2,
         }}
       >
-        <CircularProgress size={48} sx={{ color: '#8b5cf6' }} />
+        <SportsSoccer sx={{ fontSize: 48, color: '#000' }} />
         <Typography variant="body2" color="text.secondary">
           読み込み中...
         </Typography>
@@ -58,65 +50,60 @@ export default function Home() {
 
   return (
     <>
-      <Header />
-      <Container
-        maxWidth="md"
-        sx={{
-          py: 4,
-          minHeight: 'calc(100vh - 64px)',
-        }}
-      >
+      <Header key={refreshKey} />
+
+      <Box sx={{ py: 4, textAlign: 'center', borderBottom: '1px solid #e5e5e5' }}>
+        <Container maxWidth="md">
+          <Typography
+            variant="h4"
+            sx={{
+              fontWeight: 800,
+              mb: 1,
+              color: '#000',
+            }}
+          >
+            サッカー観戦チケット
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            購入金額の10%をポイント還元
+          </Typography>
+        </Container>
+      </Box>
+
+      <Container maxWidth="md" sx={{ py: 4, minHeight: 'calc(100vh - 250px)' }}>
         {!user && (
           <Alert
             severity="info"
             sx={{
-              mb: 4,
+              mb: 3,
               borderRadius: 2,
-              border: '1px solid #bfdbfe',
-              bgcolor: '#eff6ff',
+              bgcolor: '#fafafa',
+              border: '1px solid #e5e5e5',
+              '& .MuiAlert-icon': { color: '#666' },
             }}
           >
-            投稿やコメントをするには、GitHubアカウントでログインしてください。
+            チケットを購入するには、Googleアカウントでログインしてください。
           </Alert>
         )}
 
-        {user && <CreatePostForm />}
-
-        {loading ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 8 }}>
-            <CircularProgress size={40} sx={{ color: '#8b5cf6' }} />
-            <Typography variant="body2" color="text.secondary">
-              投稿を読み込んでいます...
-            </Typography>
-          </Box>
-        ) : error ? (
-          <Alert severity="error" sx={{ borderRadius: 2 }}>
-            {error}
-          </Alert>
-        ) : posts.length === 0 ? (
-          <Box
-            sx={{
-              textAlign: 'center',
-              py: 12,
-              px: 4,
-              bgcolor: 'background.paper',
-              borderRadius: 3,
-              border: '2px dashed #e2e8f0',
-            }}
-          >
-            <Typography variant="h6" color="text.secondary" sx={{ mb: 1 }}>
-              まだ投稿がありません
-            </Typography>
-            {user && (
-              <Typography variant="body2" color="text.secondary">
-                最初の投稿をしてみましょう！
-              </Typography>
-            )}
-          </Box>
-        ) : (
-          posts.map((post) => <PostCard key={post.id} post={post} />)
-        )}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {tickets.map((ticket) => (
+            <TicketCard
+              key={ticket.id}
+              ticket={ticket}
+              onPurchase={handlePurchase}
+              disabled={!user}
+            />
+          ))}
+        </Box>
       </Container>
+
+      <PurchaseDialog
+        open={dialogOpen}
+        ticket={selectedTicket}
+        onClose={() => setDialogOpen(false)}
+        onPurchaseComplete={handlePurchaseComplete}
+      />
     </>
   );
 }

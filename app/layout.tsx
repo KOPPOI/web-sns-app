@@ -6,8 +6,8 @@ import { AuthProvider } from '@/lib/hooks/useAuth';
 import theme from './theme';
 
 export const metadata: Metadata = {
-  title: 'web-sns',
-  description: 'Firebaseを使用したユーザー参加型ミニSNS',
+  title: 'サッカーチケット | チケット購入サイト',
+  description: 'サッカー観戦チケットの購入サイト。ポイント10%還元！',
 };
 
 export default function RootLayout({
